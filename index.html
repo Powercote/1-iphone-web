@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151f">
+  <meta name="description" content="X1 iPhone Web App - เครื่องมือข้อมูลอุปกรณ์พื้นฐานที่ทำงานในเบราว์เซอร์">
+  <title>X1 iPhone Web App</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1018;--panel:#151d29;--line:#293647;--text:#f2f6fb;--muted:#aab6c5;--accent:#68b5ff}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#111b2a,var(--bg) 45%);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    main{width:min(760px,100%);margin:auto;padding:28px 18px 48px}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:22px}.logo{width:48px;height:48px;border-radius:14px;background:#183653;display:grid;place-items:center;font-size:25px}
+    h1{font-size:1.55rem;margin:0} .sub{color:var(--muted);margin:2px 0 0}
+    .card{background:rgba(21,29,41,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+    h2{font-size:1.05rem;margin:0 0 12px} dl{display:grid;grid-template-columns: minmax(115px, .8fr) 1.2fr;gap:9px 12px;margin:0} dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px} button,a.button{border:1px solid #477eae;border-radius:12px;background:#173b5c;color:white;padding:11px 15px;font:inherit;text-decoration:none;cursor:pointer}
+    a{color:var(--accent)} .note{color:var(--muted);font-size:.92rem} .status{padding:10px 12px;border-radius:10px;background:#102c24;color:#b8f3d5;margin-top:12px}
+    footer{color:var(--muted);font-size:.85rem;text-align:center;padding:12px}
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="logo" aria-hidden="true">X1</div><div><h1>X1 iPhone Web App</h1><p class="sub">เครื่องมือข้อมูลอุปกรณ์พื้นฐาน</p></div></header>
+  <section class="card">
+    <h2>ข้อมูลที่เบราว์เซอร์อนุญาตให้ดู</h2>
+    <dl>
+      <dt>อุปกรณ์</dt><dd id="device">กำลังตรวจสอบ…</dd>
+      <dt>ระบบปฏิบัติการ</dt><dd id="platform">กำลังตรวจสอบ…</dd>
+      <dt>ภาษา</dt><dd id="language">—</dd>
+      <dt>สถานะเครือข่าย</dt><dd id="network">—</dd>
+      <dt>โหมดการแสดงผล</dt><dd id="display">—</dd>
+    </dl>
+    <div class="actions"><button id="refresh" type="button">ตรวจสอบอีกครั้ง</button><a class="button" href="https://support.apple.com/apple-account" target="_blank" rel="noopener noreferrer">คู่มือ Apple Account</a></div>
+    <p class="note">ข้อมูลข้างต้นอ่านจากเบราว์เซอร์บนเครื่องนี้เท่านั้น ไม่ได้ส่งไปยังเซิร์ฟเวอร์</p>
+  </section>
+  <section class="card">
+    <h2>ขอบเขตความสามารถ</h2>
+    <p>เว็บไซต์นี้ไม่สามารถอ่าน Serial Number หรือ UDID จาก Safari ได้ และไม่สามารถตรวจสอบ ปลดล็อก หรือเปลี่ยนสถานะ Activation Lock / iCloud / Find My ได้</p>
+    <p class="note">หากต้องการจัดการบัญชี Apple ให้ใช้ Settings บน iPhone หรือเว็บไซต์ทางการของ Apple</p>
+  </section>
+  <section class="card">
+    <h2>ติดตั้งเป็นเว็บแอป</h2>
+    <p>เมื่อเปิดเว็บไซต์ผ่าน HTTPS ใน Safari ให้แตะปุ่มแชร์ แล้วเลือก <strong>Add to Home Screen</strong> (เพิ่มไปยังหน้าจอโฮม)</p>
+    <div id="pwaStatus" class="status" role="status">กำลังตรวจสอบการรองรับเว็บแอป…</div>
+  </section>
+  <footer>X1 iPhone Web App · ทำงานในเบราว์เซอร์ของคุณ</footer>
+</main>
+<script>
+(function(){
+  const ua=navigator.userAgent||"";
+  const isIOS=/iPhone|iPad|iPod/i.test(ua);
+  document.getElementById("device").textContent=isIOS?"อุปกรณ์ Apple (iPhone/iPad)":(/Android/i.test(ua)?"อุปกรณ์ Android":"อุปกรณ์อื่น");
+  document.getElementById("platform").textContent=navigator.userAgentData?.platform||navigator.platform||"เบราว์เซอร์ไม่เปิดเผยข้อมูล";
+  document.getElementById("language").textContent=navigator.language||"ไม่ทราบ";
+  function update(){
+    document.getElementById("network").textContent=navigator.onLine?"ออนไลน์":"ออฟไลน์";
+    document.getElementById("display").textContent=window.matchMedia("(display-mode: standalone)").matches?"เปิดแบบเว็บแอป":"เปิดในเบราว์เซอร์";
+  }
+  document.getElementById("refresh").addEventListener("click",update);
+  window.addEventListener("online",update);window.addEventListener("offline",update);update();
+  const pwa=document.getElementById("pwaStatus");
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    navigator.serviceWorker.register("./sw.js").then(()=>pwa.textContent="รองรับการแคชไฟล์สำหรับใช้งานแบบเว็บแอปแล้ว").catch(()=>pwa.textContent="เปิดเว็บไซต์ได้ แต่ลงทะเบียนโหมดออฟไลน์ไม่สำเร็จ");
+  } else {pwa.textContent="เปิดเว็บไซต์ได้; Service Worker ต้องใช้ HTTPS";}
+})();
+</script>
+</body>
+</html>
